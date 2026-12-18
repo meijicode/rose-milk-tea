@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'"><title>玫瑰奶茶 · Visual Studio 2026</title>
+<style>
+*{box-sizing:border-box}body{background:#f6eaec;color:#513343;margin:0 auto;padding:36px 4vw;max-width:1420px;font:15px/1.65 "Microsoft YaHei UI",sans-serif}
+header,nav,section,footer,label,.title{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,section,.title{justify-content:space-between}header{margin-bottom:24px}h1{font-size:30px;margin:0;line-height:1.4}small{font:600 11px "Segoe UI";letter-spacing:3px;color:#965570}
+.flower{font:52px "Segoe UI Symbol";color:#ad4469}button,.pick{background:#fff9f7;border:1px solid #dfbdc9;color:#6a334e;padding:10px 16px;border-radius:12px;cursor:pointer;font:inherit}button:hover,.pick:hover{filter:brightness(.965)}.pick{background:#953759;color:white;border-color:transparent}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;border-radius:22px;overflow:hidden;background:var(--bg);box-shadow:0 6px 0 #ead8de}
+nav{background:#edd6df;padding:12px 20px 0;color:#755266}nav b{background:var(--bg);color:var(--ink);border-radius:10px 10px 0 0;padding:9px 20px}nav span:last-child{margin:0 8px 10px auto;font-size:13px}
+article{overflow:auto;background:linear-gradient(90deg,var(--gutter) 60px,var(--bg) 60px);padding:20px 0}
+.line{font:clamp(16px,1.42vw,21px)/1.86 Consolas,monospace;color:var(--ink);white-space:pre;min-width:max-content;padding-right:20px}
+.line:before{content:attr(data-n);display:inline-block;text-align:right;margin-right:22px;padding-right:16px;width:44px;font-size:.86em;color:var(--ln)}
+.line:nth-child(10):before{color:var(--active)}mark,::selection{background:var(--sel);color:var(--ink);border-radius:3px}
+aside{background:#fffaf9;padding:20px 24px;border-left:1px solid #efdfe2;grid-row:1/3;grid-column:2}
+h2{font-size:18px;margin:0}#reset{padding:4px 12px;font-size:13px}
+label{margin-top:14px;cursor:pointer;gap:12px}input[type=color]{appearance:none;background:none;width:32px;height:32px;padding:0;border:0;cursor:pointer}input::-webkit-color-swatch-wrapper{padding:0}input::-webkit-color-swatch{border-radius:9px;border:1px solid #0001}
+output{font:15px Consolas,monospace;margin-left:auto;color:#725369}p{margin:6px 0;color:#79566a}section{margin:25px 0 10px}#msg{color:#922850}details{margin-top:12px}summary{cursor:pointer}code{overflow-wrap:anywhere} @media(max-width:960px){main{display:block}aside{border:none}article{padding-bottom:10px}body{padding:18px 3vw}nav span{display:none}nav b{font-size:14px}button,.pick{padding:8px 11px}header{gap:10px}}
+</style>
+<header><div class="title"><span class="flower">✿</span><div><h1>玫瑰奶茶</h1><small>ROSE MILK TEA</small></div></div><footer><button id="save">下载配色 JSON</button><button id="choose" class="pick">选择原设置，生成合并副本</button><input type="file" id="file" accept=".json" hidden></footer></header>
+<main><nav><b>OrderService.cs</b><span>Order.cs</span><span>Visual Studio 2026　 /　Silky Pink</span></nav><article id="code"></article>
+<aside><div class="title"><h2>点击色块调色</h2><button id="reset">还原配色</button></div><div id="palette"></div><details><summary>行号、断点与其他颜色</summary><div id="more"></div></details></aside></main>
+<section><div><h2>把配色带进 Visual Studio</h2><p>选择当前的 settings.json，浏览器会在本地生成 settings.rose.json。原文件保持不变，文件内容不会上传。</p>
+<p>要启用配色，先备份原文件，再在 VS 的「工具 → 选项 → 以 JSON 编辑用户设置」中用合并副本的内容替换原内容并保存。</p>
+<p>单独下载的配色 JSON 仅包含颜色，请勿用它覆盖完整设置。预览按 C# 示例模拟，实际着色取决于 VS 的语法分类。</p><div id="msg" role="status"></div></div></section>
+<script>
+const colors=[["bg","奶霜白","编辑区","FFF9F7","plainText.background"],["ink","可可棕","正文","44333E","plainText.foreground text.foreground"],["kw","覆盆子","关键字","A12C59","keyword.foreground cssKeyword.foreground"],["ty","孔雀青","类型与接口","086765","type.foreground className.foreground interfaceName.foreground enumName.foreground structName.foreground"],["fn","紫藤花","方法名","6841A0","method.foreground methodName.foreground"],["str","焦糖橙","字符串","914710","string.foreground literal.foreground"],["num","深海蓝","数字","2A5796","number.foreground"],["cm","鼠尾草","注释","50695B","comment.foreground"],["sel","樱花粉","选区","F5DAE4","selectedText.background"],["gutter","行号栏","","FAEEEF","indicatorMargin.background lineNumber.background"],["ln","行号","","806475","lineNumber.foreground"],["guide","结构线","","DFC1CC","blockStructureAdornments.background"],["active","当前行号","","922850","selectedLineNumber.foreground"],["bp","断点","","AA2444","breakpoint-enabled.background"],["bpText","断点文字","","FFFFFF","breakpoint-enabled.foreground"],["bpOff","禁用断点","","E9CAD7","breakpoint-disabled.background"],["mark","书签","","ACDAD5","bookmark.background"],["error","语法错误","","BE1935","syntaxError.foreground"]],lines=[[["cm","// 只计算已付款的订单金额"]],[["kw","public decimal "],["fn","GetPaidAmount"],["ink","("],["ty","IEnumerable"],["ink","<"],["ty","Order"],["ink","> orders)"]],[["ink","{"]],[["ink","    "],["kw","decimal "],["ink","total = "],["num","0m"],["ink",";"]],[],[["ink","    "],["kw","foreach "],["ink","("],["kw","var "],["ink","order "],["kw","in "],["ink","orders)"]],[["ink","    {"]],[["ink","        "],["kw","if "],["ink","(order.Status == "],["str","\"已付款\""],["ink",")"]],[["ink","        {"]],[["ink","            "],["ink","total += order.Amount;"]],[["ink","        }"]],[["ink","    }"]],[],[["ink","    "],["kw","return "],["ink","total;"]],[["ink","}"]]];
+const byId=id=>document.getElementById(id);
+const inputs={};
+function render(){
+ for(const [id] of colors){
+ const v=inputs[id].value.toUpperCase();
+ document.documentElement.style.setProperty('--'+id,v);
+ inputs[id].nextElementSibling.textContent=v;
+ }
+}
+for(const [i,[id,name,role,hex]] of colors.entries()){
+ const l=document.createElement('label'),picker=document.createElement('input');
+ picker.type='color';picker.value='#'+hex;picker.oninput=render;picker.title=name;inputs[id]=picker;
+ l.append(picker,document.createTextNode(role||name),document.createElement('output'));
+ byId(i<9?'palette':'more').append(l);
+}
+byId('reset').onclick=()=>{for(const [id,,,h] of colors)inputs[id].value='#'+h;render()};
+for(const [i,parts] of lines.entries()){
+ const row=document.createElement('div');row.className='line';row.dataset.n=i+1;
+ for(const [id,text] of parts){
+ const span=document.createElement('span');span.style.color='var(--'+id+')';span.textContent=text;
+ if(i===9 && text.startsWith('total')){const mark=document.createElement('mark');mark.textContent='total';span.replaceChildren(mark,text.slice(5))}
+ row.append(span)
+ }
+ byId('code').append(row)
+}
+render();
+function getPatch(){return Object.fromEntries(colors.flatMap(([id,,,,keys])=>keys.split(' ').map(k=>['environment.fontsAndColors.textEditor.[light].'+k,inputs[id].value.toUpperCase()])))}
+function merge(raw,patch){
+ const read=s=>JSON.parse(s.replace(/^(?:\uFEFF)?\s*(?:\/\* Visual Studio Settings File \*\/\s*)?/,''));
+ const before=read(raw);
+ if(!before || Array.isArray(before) || !Object.keys(before).some(k=>k.startsWith("environment.")))throw Error("请选择 Visual Studio 导出的用户设置。");
+ const remaining=new Set(Object.keys(patch));
+ let next=raw.replace(/^([ \t]*"([^"\r\n]+)"[ \t]*:[ \t]*)"[^"\r\n]*"(?=[ \t]*,?[ \t]*\r?$)/gm,(match,head,key)=>{
+   if(!Object.hasOwn(patch,key))return match;
+   if(!remaining.delete(key)) throw Error("检测到重复配色项，已停止合并。");
+   return head+JSON.stringify(patch[key]);
+ });
+ const extra=[];
+ for(const k of remaining){
+   if(Object.hasOwn(before,k))throw Error("部分配色项的格式无法识别，已停止合并。");
+   extra.push('  '+JSON.stringify(k)+': '+JSON.stringify(patch[k]));
+ }
+ const eol=raw.includes('\r\n')?'\r\n':'\n';
+ if(extra.length)next=next.replace(/(\s*}\s*)$/, (s)=>','+eol+extra.join(','+eol)+s);
+ const after=read(next);
+ if(JSON.stringify(after)!==JSON.stringify({...before,...patch}))throw Error('校验未通过，已停止合并。');
+ return next;
+}
+function download(name,text){
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([text],{type:'application/json;charset=utf-8'}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+}
+byId('save').onclick=()=>download('RoseMilkTea.colors.json',JSON.stringify(getPatch(),null,2).replace(/\n/g,'\r\n')+'\r\n');
+byId('choose').onclick=()=>byId('file').click();
+byId('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const raw=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await f.arrayBuffer());const result=merge(raw,getPatch());download('settings.rose.json',result);byId('msg').textContent='合并副本已生成，请妥善保管其中的个人设置。'}
+ catch(err){byId('msg').textContent=err instanceof SyntaxError?'无法解析设置。请使用 VS 原始 settings.json，仅支持默认文件头注释。':err.message;alert(byId('msg').textContent)}
+ finally{e.target.value=''}
+};
+</script></html>

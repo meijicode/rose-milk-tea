@@ -1,0 +1,7 @@
+settings*.json
+*.vssettings
+*.bak
+.vs/
+.vscode/
+Thumbs.db
+.DS_Store
